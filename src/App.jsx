@@ -790,7 +790,6 @@ const sorted = [...filtered].sort((a, b) => {
   {colors.map(color => (
     <option key={color} value={color}>{color}</option>
   ))}
- </select> 
   <option value="__custom__">+ Add New Color</option>
 </select>
 

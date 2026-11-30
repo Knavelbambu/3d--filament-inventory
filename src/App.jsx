@@ -19,6 +19,21 @@ const [usageHistory, setUsageHistory] = useState(() => {
 });
 
 useEffect(() => {
+const [allowancePercent, setAllowancePercent] = useState(() => {
+  const saved = localStorage.getItem('filamentAllowancePercent');
+
+  if (saved === null) return 2;
+
+  const parsed = Number(saved);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 2;
+});
+
+useEffect(() => {
+  localStorage.setItem(
+    'filamentAllowancePercent',
+    String(allowancePercent)
+  );
+}, [allowancePercent]);
   localStorage.setItem(
     'filamentUsageHistory',
     JSON.stringify(usageHistory)
@@ -114,7 +129,6 @@ function recordUsage(spoolId, gramsUsed, source = 'Manual') {
     return;
   }
 
-  const allowancePercent = 2;
   const allowanceGrams = estimatedGrams * allowancePercent / 100;
   const totalDeducted = estimatedGrams + allowanceGrams;
 
@@ -566,6 +580,26 @@ const sorted = [...filtered].sort((a, b) => {
           <section className="panel">
             <h2>Settings</h2>
             <p>Inventory data is currently saved in this browser.</p>
+            <div className="form-group">
+  <label>Filament Usage Safety Allowance (%)</label>
+  <input
+    type="number"
+    min="0"
+    max="50"
+    step="0.5"
+    value={allowancePercent}
+    onChange={e => {
+      const value = Number(e.target.value);
+      if (e.target.value !== '' && value >= 0 && value <= 50) {
+        setAllowancePercent(value);
+      }
+    }}
+  />
+  <p>
+    Extra percentage deducted from estimated filament usage.
+    Current allowance: {allowancePercent}%
+  </p>
+</div>
             <p>Windows 11 companion integration: Planned.</p>
 
             <h2>Manage Lists</h2>

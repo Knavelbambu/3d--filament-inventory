@@ -10,7 +10,20 @@ export default function App() {
       return initialInventory;
     }
   });
+const [usageHistory, setUsageHistory] = useState(() => {
+  try {
+    return JSON.parse(localStorage.getItem('filamentUsageHistory')) || [];
+  } catch {
+    return [];
+  }
+});
 
+useEffect(() => {
+  localStorage.setItem(
+    'filamentUsageHistory',
+    JSON.stringify(usageHistory)
+  );
+}, [usageHistory]);
   const [page, setPage] = useState('Dashboard');
   const [search, setSearch] = useState('');
 const [brandFilter, setBrandFilter] = useState('');
@@ -86,7 +99,61 @@ useEffect(() => {
   const totalValue = inventory.reduce(
     (sum, item) => sum + item.remaining * item.cost / item.weight * item.quantity, 0
   );
+function recordUsage(spoolId, gramsUsed, source = 'Manual') {
+  const estimatedGrams = Number(gramsUsed);
 
+  if (!Number.isFinite(estimatedGrams) || estimatedGrams <= 0) {
+    window.alert('Enter a valid usage amount.');
+    return;
+  }
+
+  const spool = inventory.find(item => item.id === spoolId);
+
+  if (!spool) {
+    window.alert('Spool not found.');
+    return;
+  }
+
+  const allowancePercent = 2;
+  const allowanceGrams = estimatedGrams * allowancePercent / 100;
+  const totalDeducted = estimatedGrams + allowanceGrams;
+
+  if (totalDeducted > spool.remaining) {
+    window.alert('Not enough filament remaining on this spool.');
+    return;
+  }
+
+  setInventory(old =>
+    old.map(item =>
+      item.id === spoolId
+        ? { ...item, remaining: item.remaining - totalDeducted }
+        : item
+    )
+  );
+
+  setUsageHistory(old => [
+    {
+      id: crypto.randomUUID(),
+      spoolId,
+      date: new Date().toISOString(),
+      source,
+      estimatedGrams,
+      allowancePercent,
+      allowanceGrams,
+      totalDeductedGrams: totalDeducted
+    },
+    ...old
+  ]);
+}
+  function handleRecordUsage(spoolId) {
+  const gramsUsed = window.prompt(
+    'How many grams did this spool use?'
+  );
+
+  if (gramsUsed === null) return;
+
+  recordUsage(spoolId, gramsUsed);
+}
   function addFilament(e) {
     e.preventDefault();
 
@@ -368,6 +435,7 @@ const sorted = [...filtered].sort((a, b) => {
   items={filtered.slice(0, 8)}
   onEdit={handleEdit}
   onDelete={handleDelete}
+  onRecordUsage={handleRecordUsage}
 />
             </section>
           </>
@@ -431,6 +499,7 @@ const sorted = [...filtered].sort((a, b) => {
       items={sorted}
       onEdit={handleEdit}
       onDelete={handleDelete}
+     onRecordUsage={handleRecordUsage}
     />
   </section>
 )}
@@ -622,7 +691,7 @@ const sorted = [...filtered].sort((a, b) => {
   );
 }
 
-function InventoryTable({ items, onEdit, onDelete }) {
+function InventoryTable({ items, onEdit, onDelete, onRecordUsage }) {
   if (!items.length) return <p className="empty">No filament added yet.</p>;
 
   return (
@@ -668,7 +737,13 @@ function InventoryTable({ items, onEdit, onDelete }) {
   >
     Edit
   </button>
-
+<button
+  type="button"
+  className="secondary"
+  onClick={() => onRecordUsage(item.id)}
+>
+  Record Usage
+</button>
   <button
     type="button"
     className="secondary"

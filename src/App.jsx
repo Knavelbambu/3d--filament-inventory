@@ -388,7 +388,7 @@ const sorted = [...filtered].sort((a, b) => {
         <h2>🧵 Filament Manager</h2>
         <p className="subtitle">3D PRINTING INVENTORY</p>
 
-        {['Dashboard', 'Inventory', 'Printers', 'Settings'].map(item => (
+        {['Dashboard', 'Inventory', 'Printers', 'Usage History', 'Settings'].map(item => (
           <button
             key={item}
             className={page === item ? 'nav active' : 'nav'}
@@ -440,7 +440,52 @@ const sorted = [...filtered].sort((a, b) => {
             </section>
           </>
         )}
+{page === 'Usage History' && (
+  <section className="panel">
+    <h2>Filament Usage History</h2>
 
+    {usageHistory.length === 0 ? (
+      <p>No filament usage has been recorded yet.</p>
+    ) : (
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Spool</th>
+              <th>Source</th>
+              <th>Estimated Used</th>
+              <th>Allowance</th>
+              <th>Total Deducted</th>
+            </tr>
+          </thead>
+          <tbody>
+            {usageHistory.map(entry => {
+              const spool = inventory.find(
+                item => item.id === entry.spoolId
+              );
+
+              return (
+                <tr key={entry.id}>
+                  <td>{new Date(entry.date).toLocaleString()}</td>
+                  <td>
+                    {spool
+                      ? `${spool.brand} / ${spool.material} / ${spool.color}`
+                      : 'Spool no longer in inventory'}
+                  </td>
+                  <td>{entry.source}</td>
+                  <td>{entry.estimatedGrams.toFixed(1)} g</td>
+                  <td>{entry.allowanceGrams.toFixed(1)} g</td>
+                  <td>{entry.totalDeductedGrams.toFixed(1)} g</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
+)}
        {page === 'Inventory' && (
   <section className="panel">
     <div className="panel-heading">

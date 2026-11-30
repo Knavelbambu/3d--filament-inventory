@@ -45,6 +45,7 @@ useEffect(() => {
 const [brandFilter, setBrandFilter] = useState('');
 const [materialFilter, setMaterialFilter] = useState('');
 const [colorFilter, setColorFilter] = useState('');
+  const [colorFamilyFilter, setColorFamilyFilter] = useState('');
   const [sortBy, setSortBy] = useState('brand');
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -394,13 +395,16 @@ colorHex: '#808080',
 
   const matchesColor =
     !colorFilter || item.color === colorFilter;
-
+  const matchesColorFamily =
+  !colorFamilyFilter ||
+  colorFamilies[item.color] === colorFamilyFilter;
   return (
-    matchesSearch &&
-    matchesBrand &&
-    matchesMaterial &&
-    matchesColor
-  );
+  matchesSearch &&
+  matchesBrand &&
+  matchesMaterial &&
+  matchesColor &&
+  matchesColorFamily
+);
 });
 const sorted = [...filtered].sort((a, b) => {
   switch (sortBy) {
@@ -566,15 +570,27 @@ const sorted = [...filtered].sort((a, b) => {
       </select>
 
       <select
-        value={colorFilter}
-        onChange={e => setColorFilter(e.target.value)}
-      >
-        <option value="">All Colors</option>
-        {colors.map(color => (
-          <option key={color} value={color}>{color}</option>
-        ))}
-      </select>
-   <select
+  value={colorFilter}
+  onChange={e => setColorFilter(e.target.value)}
+>
+  <option value="">All Colors</option>
+  {colors.map(color => (
+    <option key={color} value={color}>{color}</option>
+  ))}
+</select>
+
+<select
+  value={colorFamilyFilter}
+  onChange={e => setColorFamilyFilter(e.target.value)}
+>
+  <option value="">All Color Families</option>
+  {defaultColorFamilies.map(family => (
+    <option key={family} value={family}>
+      {family}
+    </option>
+  ))}
+</select>
+  <select      
   value={sortBy}
   onChange={e => setSortBy(e.target.value)}
 >
@@ -770,10 +786,11 @@ const sorted = [...filtered].sort((a, b) => {
   }}
   required
 >
-  <option value="">Select Color</option>
+   <option value="">Select Color</option>
   {colors.map(color => (
     <option key={color} value={color}>{color}</option>
   ))}
+ </select> 
   <option value="__custom__">+ Add New Color</option>
 </select>
 

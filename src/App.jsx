@@ -19,6 +19,12 @@ const [usageHistory, setUsageHistory] = useState(() => {
 });
 
 useEffect(() => {
+  localStorage.setItem(
+    'filamentUsageHistory',
+    JSON.stringify(usageHistory)
+  );
+}, [usageHistory]);
+
 const [allowancePercent, setAllowancePercent] = useState(() => {
   const saved = localStorage.getItem('filamentAllowancePercent');
 
@@ -34,11 +40,6 @@ useEffect(() => {
     String(allowancePercent)
   );
 }, [allowancePercent]);
-  localStorage.setItem(
-    'filamentUsageHistory',
-    JSON.stringify(usageHistory)
-  );
-}, [usageHistory]);
   const [page, setPage] = useState('Dashboard');
   const [search, setSearch] = useState('');
 const [brandFilter, setBrandFilter] = useState('');

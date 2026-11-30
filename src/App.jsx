@@ -100,6 +100,33 @@ useEffect(() => {
   useEffect(() => {
     localStorage.setItem('filamentColors', JSON.stringify(colors));
   }, [colors]);
+  const defaultColorFamilies = [
+  'Black',
+  'White',
+  'Gray',
+  'Red',
+  'Orange',
+  'Yellow',
+  'Green',
+  'Blue',
+  'Purple',
+  'Pink',
+  'Brown'
+];
+  const [colorFamilies, setColorFamilies] = useState(() => {
+  try {
+    return JSON.parse(localStorage.getItem('filamentColorFamilies')) || {};
+  } catch {
+    return {};
+  }
+});
+
+useEffect(() => {
+  localStorage.setItem(
+    'filamentColorFamilies',
+    JSON.stringify(colorFamilies)
+  );
+}, [colorFamilies]);
   useEffect(() => {
     localStorage.setItem('filamentInventory', JSON.stringify(inventory));
   }, [inventory]);
@@ -115,6 +142,12 @@ useEffect(() => {
   const totalValue = inventory.reduce(
     (sum, item) => sum + item.remaining * item.cost / item.weight * item.quantity, 0
   );
+ function assignColorFamily(color, family) {
+  setColorFamilies(old => ({
+    ...old,
+    [color]: family
+  }));
+} 
 function recordUsage(spoolId, gramsUsed, source = 'Manual') {
   const estimatedGrams = Number(gramsUsed);
 
@@ -626,12 +659,38 @@ const sorted = [...filtered].sort((a, b) => {
 
             <h3>Colors</h3>
             {colors.map(color => (
-              <div key={color} className="form-actions">
-                <span>{color}</span>
-                <button type="button" className="secondary" onClick={() => renameListItem('color', color)}>Rename</button>
-                <button type="button" className="secondary" onClick={() => deleteListItem('color', color)}>Delete</button>
-              </div>
-            ))}
+  <div key={color} className="form-actions">
+    <span>{color}</span>
+
+    <select
+      value={colorFamilies[color] || ''}
+      onChange={e => assignColorFamily(color, e.target.value)}
+    >
+      <option value="">Choose Family</option>
+      {defaultColorFamilies.map(family => (
+        <option key={family} value={family}>
+          {family}
+        </option>
+      ))}
+    </select>
+
+    <button
+      type="button"
+      className="secondary"
+      onClick={() => renameListItem('color', color)}
+    >
+      Rename
+    </button>
+
+    <button
+      type="button"
+      className="secondary"
+      onClick={() => deleteListItem('color', color)}
+    >
+      Delete
+    </button>
+  </div>
+))}
           </section>
         )}
 

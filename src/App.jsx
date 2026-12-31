@@ -832,7 +832,17 @@ function handlePrintReport() {
       </select>
     </div>
 
-    <h3>{reportType} ({reportItems.length} spools)</h3>
+    <h3>{reportT<div className="panel-heading">
+  <h3>{reportType} ({reportItems.length} spools)</h3>
+
+  <button onClick={handleDownloadCSV}>
+    Download CSV
+  </button>
+
+  <button onClick={handlePrintReport}>
+    Print Report
+  </button>
+</div>ype} ({reportItems.length} spools)</h3>
 
     <div className="table-wrap">
       <table>

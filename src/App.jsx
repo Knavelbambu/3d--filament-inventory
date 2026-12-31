@@ -440,7 +440,7 @@ const sorted = [...filtered].sort((a, b) => {
         <h2>🧵 Filament Manager</h2>
         <p className="subtitle">3D PRINTING INVENTORY</p>
 
-        {['Dashboard', 'Inventory', 'Printers', 'Usage History', 'Settings'].map(item => (
+        {['Dashboard', 'Inventory', 'Reports', 'Printers', 'Usage History', 'Settings'].map(item => (
           <button
             key={item}
             className={page === item ? 'nav active' : 'nav'}

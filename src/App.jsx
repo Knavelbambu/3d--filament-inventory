@@ -478,7 +478,6 @@ return (
   (primaryComparison || secondaryComparison) *
   (reportSortDirection === 'desc' ? -1 : 1)
 );
-    );
   });
   async function handleDownloadExcel() {
   const workbook = new ExcelJS.Workbook();

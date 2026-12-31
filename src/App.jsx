@@ -997,7 +997,21 @@ function handlePrintReport() {
             <tr key={item.id}>
               <td>{item.brand}</td>
               <td>{item.material}</td>
-              <td>{item.color}</td>
+              <td>
+  <span
+    style={{
+      display: 'inline-block',
+      width: '18px',
+      height: '18px',
+      backgroundColor: item.colorHex || '#808080',
+      border: '1px solid #888',
+      borderRadius: '4px',
+      verticalAlign: 'middle',
+      marginRight: '8px'
+    }}
+  />
+  {item.color}
+</td>
               <td>{item.weight} g</td>
               <td>{item.remaining} g</td>
               <td>

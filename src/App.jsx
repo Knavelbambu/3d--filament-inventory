@@ -460,6 +460,75 @@ const sorted = [...filtered].sort((a, b) => {
       compareValues(reportSortSecondary)
     );
   });
+  async function handleDownloadExcel() {
+  const workbook = new ExcelJS.Workbook();
+  const worksheet = workbook.addWorksheet('Filament Inventory');
+
+  worksheet.columns = [
+    { header: 'Brand', key: 'brand', width: 20 },
+    { header: 'Material', key: 'material', width: 18 },
+    { header: 'Color', key: 'color', width: 20 },
+    { header: 'Original Weight (g)', key: 'weight', width: 18 },
+    { header: 'Remaining (g)', key: 'remaining', width: 16 },
+    { header: '% Remaining', key: 'percentage', width: 15 },
+    { header: 'Purchase Price', key: 'cost', width: 16 }
+  ];
+
+  reportItems.forEach(item => {
+    const row = worksheet.addRow({
+      brand: item.brand,
+      material: item.material,
+      color: item.color,
+      weight: item.weight,
+      remaining: item.remaining,
+      percentage: item.remaining / item.weight,
+      cost: item.cost
+    });
+
+    const hex = String(item.colorHex || '#808080')
+      .replace('#', '')
+      .toUpperCase();
+
+    if (/^[0-9A-F]{6}$/.test(hex)) {
+      row.getCell('color').fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF' + hex }
+      };
+    }
+  });
+
+  worksheet.getRow(1).font = { bold: true };
+  worksheet.getRow(1).fill = {
+    type: 'pattern',
+    pattern: 'solid',
+    fgColor: { argb: 'FFD9EAF7' }
+  };
+
+  worksheet.getColumn('percentage').numFmt = '0.0%';
+  worksheet.getColumn('cost').numFmt = '$0.00';
+
+  worksheet.views = [{ state: 'frozen', ySplit: 1 }];
+  worksheet.autoFilter = 'A1:G1';
+
+  const buffer = await workbook.xlsx.writeBuffer();
+
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = `${reportType.replace(/ /g, '_')}.xlsx`;
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
   function handleDownloadCSV() {
   const headers = [
     'Brand',

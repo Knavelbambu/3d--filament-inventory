@@ -916,7 +916,43 @@ function handlePrintReport() {
         <option value="cost">Then Purchase Price</option>
       </select>
     </div>
+<div className="panel-heading">
+  <select
+    value={reportBrand}
+    onChange={e => setReportBrand(e.target.value)}
+  >
+    <option value="">All Brands</option>
+    {[...new Set(inventory.map(item => item.brand).filter(Boolean))]
+      .sort()
+      .map(brand => (
+        <option key={brand} value={brand}>{brand}</option>
+      ))}
+  </select>
 
+  <select
+    value={reportMaterial}
+    onChange={e => setReportMaterial(e.target.value)}
+  >
+    <option value="">All Materials</option>
+    {[...new Set(inventory.map(item => item.material).filter(Boolean))]
+      .sort()
+      .map(material => (
+        <option key={material} value={material}>{material}</option>
+      ))}
+  </select>
+
+  <select
+    value={reportColor}
+    onChange={e => setReportColor(e.target.value)}
+  >
+    <option value="">All Colors</option>
+    {[...new Set(inventory.map(item => item.color).filter(Boolean))]
+      .sort()
+      .map(color => (
+        <option key={color} value={color}>{color}</option>
+      ))}
+  </select>
+</div>
     <div className="panel-heading">
   <h3>{reportType} ({reportItems.length} spools)</h3>
 

@@ -908,7 +908,9 @@ function handlePrintReport() {
   <button onClick={handleDownloadCSV}>
     Download CSV
   </button>
-
+<button onClick={handleDownloadExcel}>
+  Download Excel
+</button>
   <button onClick={handlePrintReport}>
     Print Report
   </button>

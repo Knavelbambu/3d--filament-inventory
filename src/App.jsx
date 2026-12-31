@@ -429,6 +429,36 @@ const sorted = [...filtered].sort((a, b) => {
       return 0;
   }
 });
+  const reportItems = inventory
+  .filter(item => {
+    if (reportType === 'Opened Spools') {
+      return item.remaining < item.weight;
+    }
+
+    if (reportType === 'Unopened Spools') {
+      return item.remaining >= item.weight;
+    }
+
+    return true;
+  })
+  .sort((a, b) => {
+    const compareValues = (field) => {
+      if (!field) return 0;
+
+      if (field === 'remaining' || field === 'weight' || field === 'cost') {
+        return a[field] - b[field];
+      }
+
+      return String(a[field] || '').localeCompare(
+        String(b[field] || '')
+      );
+    };
+
+    return (
+      compareValues(reportSort) ||
+      compareValues(reportSortSecondary)
+    );
+  });
   const averageCost = {};
   inventory.forEach(item => {
     const key = `${item.brand}|||${item.material}`;

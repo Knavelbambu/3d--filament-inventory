@@ -41,6 +41,9 @@ useEffect(() => {
   );
 }, [allowancePercent]);
   const [page, setPage] = useState('Dashboard');
+  const [reportType, setReportType] = useState('All Inventory');
+const [reportSort, setReportSort] = useState('brand');
+const [reportSortSecondary, setReportSortSecondary] = useState('');
   const [search, setSearch] = useState('');
 const [brandFilter, setBrandFilter] = useState('');
 const [materialFilter, setMaterialFilter] = useState('');

@@ -471,9 +471,13 @@ return true;
       );
     };
 
-    return (
-      compareValues(reportSort) ||
-      compareValues(reportSortSecondary)
+    const primaryComparison = compareValues(reportSort);
+const secondaryComparison = compareValues(reportSortSecondary);
+
+return (
+  (primaryComparison || secondaryComparison) *
+  (reportSortDirection === 'desc' ? -1 : 1)
+);
     );
   });
   async function handleDownloadExcel() {

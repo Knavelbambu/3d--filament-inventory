@@ -48,6 +48,7 @@ const [reportSortSecondary, setReportSortSecondary] = useState('');
  const [reportBrand, setReportBrand] = useState('');
 const [reportMaterial, setReportMaterial] = useState('');
 const [reportColor, setReportColor] = useState(''); 
+  const [reportSortDirection, setReportSortDirection] = useState('asc');
   const [search, setSearch] = useState('');
 const [brandFilter, setBrandFilter] = useState('');
 const [materialFilter, setMaterialFilter] = useState('');

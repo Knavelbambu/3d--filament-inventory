@@ -645,6 +645,84 @@ const sorted = [...filtered].sort((a, b) => {
     />
   </section>
 )}
+    {page === 'Reports' && (
+  <section className="panel">
+    <h2>Filament Inventory Reports</h2>
+
+    <div className="panel-heading">
+      <select
+        value={reportType}
+        onChange={e => setReportType(e.target.value)}
+      >
+        <option>All Inventory</option>
+        <option>Opened Spools</option>
+        <option>Unopened Spools</option>
+      </select>
+
+      <select
+        value={reportSort}
+        onChange={e => setReportSort(e.target.value)}
+      >
+        <option value="brand">Sort by Brand</option>
+        <option value="color">Sort by Color</option>
+        <option value="material">Sort by Material</option>
+        <option value="remaining">Remaining Weight</option>
+        <option value="weight">Original Weight</option>
+        <option value="cost">Purchase Price</option>
+      </select>
+
+      <select
+        value={reportSortSecondary}
+        onChange={e => setReportSortSecondary(e.target.value)}
+      >
+        <option value="">No Secondary Sort</option>
+        <option value="brand">Then Brand</option>
+        <option value="color">Then Color</option>
+        <option value="material">Then Material</option>
+        <option value="remaining">Then Remaining Weight</option>
+        <option value="cost">Then Purchase Price</option>
+      </select>
+    </div>
+
+    <h3>{reportType} ({reportItems.length} spools)</h3>
+
+    <div className="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Brand</th>
+            <th>Material</th>
+            <th>Color</th>
+            <th>Original Weight</th>
+            <th>Remaining</th>
+            <th>% Remaining</th>
+            <th>Purchase Price</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {reportItems.map(item => (
+            <tr key={item.id}>
+              <td>{item.brand}</td>
+              <td>{item.material}</td>
+              <td>{item.color}</td>
+              <td>{item.weight} g</td>
+              <td>{item.remaining} g</td>
+              <td>
+                {((item.remaining / item.weight) * 100).toFixed(1)}%
+              </td>
+              <td>${item.cost.toFixed(2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    {reportItems.length === 0 && (
+      <p>No spools found in this report.</p>
+    )}
+  </section>
+)}    
         {page === 'Printers' && (
           <section className="panel">
             <h2>Connected Printers</h2>

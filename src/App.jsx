@@ -842,7 +842,7 @@ function handlePrintReport() {
   <button onClick={handlePrintReport}>
     Print Report
   </button>
-</div>ype} ({reportItems.length} spools)</h3>
+</div>
 
     <div className="table-wrap">
       <table>

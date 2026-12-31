@@ -919,6 +919,13 @@ function handlePrintReport() {
         <option value="remaining">Then Remaining Weight</option>
         <option value="cost">Then Purchase Price</option>
       </select>
+      <select
+  value={reportSortDirection}
+  onChange={e => setReportSortDirection(e.target.value)}
+>
+  <option value="asc">Ascending</option>
+  <option value="desc">Descending</option>
+</select>
     </div>
 <div className="panel-heading">
   <select

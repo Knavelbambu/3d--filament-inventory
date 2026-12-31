@@ -459,6 +459,154 @@ const sorted = [...filtered].sort((a, b) => {
       compareValues(reportSortSecondary)
     );
   });
+  function handleDownloadCSV() {
+  const headers = [
+    'Brand',
+    'Material',
+    'Color',
+    'Original Weight (g)',
+    'Remaining (g)',
+    'Percentage Remaining',
+    'Purchase Price'
+  ];
+
+  const rows = reportItems.map(item => [
+    item.brand,
+    item.material,
+    item.color,
+    item.weight,
+    item.remaining,
+    ((item.remaining / item.weight) * 100).toFixed(1) + '%',
+    item.cost.toFixed(2)
+  ]);
+
+  const escapeCSV = value =>
+    `"${String(value ?? '').replace(/"/g, '""')}"`;
+
+  const csv = [
+    headers,
+    ...rows
+  ].map(row => row.map(escapeCSV).join(',')).join('\n');
+
+  const blob = new Blob(
+    ['\uFEFF' + csv],
+    { type: 'text/csv;charset=utf-8;' }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = `${reportType.replace(/ /g, '_')}.csv`;
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  URL.revokeObjectURL(url);
+}
+
+function handlePrintReport() {
+  const printWindow = window.open('', '_blank');
+
+  if (!printWindow) {
+    window.alert('Please allow pop-ups to print reports.');
+    return;
+  }
+
+  const escapeHTML = value =>
+    String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
+
+  const tableRows = reportItems.map(item => `
+    <tr>
+      <td>${escapeHTML(item.brand)}</td>
+      <td>${escapeHTML(item.material)}</td>
+      <td>${escapeHTML(item.color)}</td>
+      <td>${item.weight} g</td>
+      <td>${item.remaining} g</td>
+      <td>${((item.remaining / item.weight) * 100).toFixed(1)}%</td>
+      <td>$${item.cost.toFixed(2)}</td>
+    </tr>
+  `).join('');
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>${escapeHTML(reportType)}</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          padding: 25px;
+        }
+
+        h1 {
+          margin-bottom: 5px;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 20px;
+        }
+
+        th, td {
+          border: 1px solid #ccc;
+          padding: 8px;
+          text-align: left;
+        }
+
+        th {
+          background: #eeeeee;
+        }
+
+        @media print {
+          body {
+            padding: 0;
+          }
+        }
+      </style>
+    </head>
+    <body>
+      <h1>Filament Manager</h1>
+      <h2>${escapeHTML(reportType)}</h2>
+      <p>Total Spools: ${reportItems.length}</p>
+      <p>Report Date: ${new Date().toLocaleDateString()}</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Brand</th>
+            <th>Material</th>
+            <th>Color</th>
+            <th>Original Weight</th>
+            <th>Remaining</th>
+            <th>% Remaining</th>
+            <th>Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tableRows}
+        </tbody>
+      </table>
+
+      <script>
+        window.onload = function() {
+          window.print();
+        };
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+}
   const averageCost = {};
   inventory.forEach(item => {
     const key = `${item.brand}|||${item.material}`;

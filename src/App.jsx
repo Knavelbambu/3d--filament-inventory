@@ -443,7 +443,19 @@ const sorted = [...filtered].sort((a, b) => {
       return item.remaining >= item.weight;
     }
 
-    return true;
+   if (reportBrand && item.brand !== reportBrand) {
+  return false;
+}
+
+if (reportMaterial && item.material !== reportMaterial) {
+  return false;
+}
+
+if (reportColor && item.color !== reportColor) {
+  return false;
+}
+
+return true;
   })
   .sort((a, b) => {
     const compareValues = (field) => {

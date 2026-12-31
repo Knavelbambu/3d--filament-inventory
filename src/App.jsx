@@ -616,7 +616,19 @@ function handlePrintReport() {
     <tr>
       <td>${escapeHTML(item.brand)}</td>
       <td>${escapeHTML(item.material)}</td>
-      <td>${escapeHTML(item.color)}</td>
+      <td>
+  <span style="
+    display:inline-block;
+    width:18px;
+    height:18px;
+    background-color:${escapeHTML(item.colorHex || '#808080')};
+    border:1px solid #888;
+    border-radius:4px;
+    vertical-align:middle;
+    margin-right:8px;
+  "></span>
+  ${escapeHTML(item.color)}
+</td>
       <td>${item.weight} g</td>
       <td>${item.remaining} g</td>
       <td>${((item.remaining / item.weight) * 100).toFixed(1)}%</td>

@@ -646,7 +646,10 @@ function handlePrintReport() {
           font-family: Arial, sans-serif;
           padding: 25px;
         }
-
+    * {
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
         h1 {
           margin-bottom: 5px;
         }
